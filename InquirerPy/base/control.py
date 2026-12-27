@@ -1,6 +1,6 @@
 """Contains the content control class :class:`.InquirerPyUIListControl`."""
 from abc import abstractmethod
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, fields
 from typing import Any, Callable, Dict, List, Optional, Tuple, cast
 
 from prompt_toolkit.layout.controls import FormattedTextControl
@@ -111,7 +111,11 @@ class InquirerPyUIListControl(FormattedTextControl):
                         {"name": str(choice), "value": choice, "enabled": False}
                     )
                 elif isinstance(choice, Choice):
-                    dict_choice = asdict(choice)
+                    # Copy only the choice fields. asdict() also converts the value.
+                    dict_choice = {
+                        field.name: getattr(choice, field.name)
+                        for field in fields(choice)
+                    }
                     if dict_choice["value"] == default:
                         self.selected_choice_index = index
                     if not self._multiselect:
