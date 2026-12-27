@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from dataclasses import dataclass
 
 from InquirerPy.base.control import Choice
 from InquirerPy.enum import INQUIRERPY_POINTER_SEQUENCE
@@ -279,6 +280,28 @@ class TestBaseControl(unittest.TestCase):
                 {"enabled": False, "name": "3", "value": 3},
             ],
         )
+
+    def test_choice_preserves_dataclass_value(self):
+        @dataclass
+        class Item:
+            id: int
+
+        item = Item(2)
+        choice = Choice(item, "second", enabled=True)
+        control = InquirerPyListControl(
+            choices=[Choice(Item(1), "first"), choice],
+            default=Item(2),
+            pointer=INQUIRERPY_POINTER_SEQUENCE,
+            marker=INQUIRERPY_POINTER_SEQUENCE,
+            session_result=None,
+            multiselect=False,
+            marker_pl=" ",
+        )
+
+        self.assertIs(control.choices[1]["value"], item)
+        self.assertIs(control.selection["value"], item)
+        self.assertFalse(control.selection["enabled"])
+        self.assertTrue(choice.enabled)
 
     def test_choice_multi(self):
         choice = [Choice(1), Choice(2), Choice(3, None, True)]
